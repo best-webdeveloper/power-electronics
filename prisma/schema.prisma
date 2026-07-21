@@ -1,0 +1,140 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  order     Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  products  Product[]
+}
+
+model Product {
+  id          String         @id @default(cuid())
+  name        String
+  brand       String         @default("")
+  model       String         @default("")
+  categoryId  String?
+  category    Category?      @relation(fields: [categoryId], references: [id])
+  featured    Boolean        @default(false)
+  available   Boolean        @default(true)
+  description String         @default("")
+  specs       String         @default("[]") // JSON array of {label, value}
+  price       String         @default("")
+  order       Int            @default(0)
+  images      ProductImage[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  label     String  @default("")
+  isMain    Boolean @default(false)
+  order     Int     @default(0)
+}
+
+model Video {
+  id          String   @id @default(cuid())
+  platform    String   @default("tiktok") // tiktok | instagram
+  link        String
+  embedUrl    String   @default("")
+  thumbnail   String   @default("")
+  title       String   @default("")
+  description String   @default("")
+  order       Int      @default(0)
+  enabled     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model GalleryItem {
+  id        String   @id @default(cuid())
+  url       String
+  caption   String   @default("")
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model MediaItem {
+  id        String   @id @default(cuid())
+  url       String
+  name      String
+  folder    String   @default("default")
+  type      String   @default("image") // image | video | logo
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Setting {
+  id    String @id
+  value String @default("")
+}
+
+model Section {
+  id      String  @id @default(cuid())
+  key     String  @unique // hero | about | products | videos | gallery | contact | footer | brands | combos | testimonials | faq
+  label   String
+  enabled Boolean @default(true)
+  order   Int     @default(0)
+}
+
+model Testimonial {
+  id        String   @id @default(cuid())
+  name      String
+  role      String   @default("")
+  message   String
+  rating    Int      @default(5)
+  avatar    String   @default("")
+  order     Int      @default(0)
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Faq {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  category  String   @default("General")
+  order     Int      @default(0)
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Visit {
+  id        String   @id @default(cuid())
+  path      String   @default("/")
+  referrer  String   @default("")
+  userAgent String   @default("")
+  day       String   @default("") // YYYY-MM-DD for daily aggregation
+  createdAt DateTime @default(now())
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  productId String
+  name      String
+  rating    Int      @default(5)
+  title     String   @default("")
+  comment   String   @default("")
+  helpful   Int      @default(0)
+  approved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}

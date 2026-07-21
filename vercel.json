@@ -1,0 +1,15 @@
+{
+  "framework": "nextjs",
+  "buildCommand": "next build",
+  "devCommand": "next dev",
+  "installCommand": "npm install",
+  "outputDirectory": ".next",
+  "functions": {
+    "src/app/api/admin/upload/route.ts": {
+      "maxDuration": 30
+    },
+    "src/app/api/admin/download-source/route.ts": {
+      "maxDuration": 60
+    }
+  }
+}
