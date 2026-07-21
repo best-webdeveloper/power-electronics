@@ -23,6 +23,10 @@ import { WishlistLoader } from '@/components/site/wishlist-loader'
 import { CookieConsent } from '@/components/site/cookie-consent'
 import { RecentlyViewed } from '@/components/site/recently-viewed'
 
+// Force dynamic rendering so admin changes appear immediately on the homepage
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
+
 export default async function Home() {
   const [settings, allProducts, featured, videos, gallery, categories, sections, testimonials, faqs] = await Promise.all([
     getAllSettings(),

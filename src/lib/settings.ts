@@ -1,21 +1,62 @@
 import { db } from '@/lib/db'
-import { cache } from 'react'
 
 export type SettingsMap = Record<string, string>
 
 // In-memory cache for settings (short TTL) so we don't hit DB on every render
-let settingsCache: { data: SettingsMap; ts: number } | null = null
-const TTL = 3000 // 3 seconds
+let settingsCache: { data: SettingsMap; ts: number; version: string } | null = null
+const TTL = 2000 // 2 seconds — very short so changes appear quickly
+
+// Cache invalidation version — stored in DB so all serverless instances stay in sync
+const CACHE_VERSION_KEY = '_cache_version'
+
+async function getCacheVersion(): Promise<string> {
+  try {
+    const row = await db.setting.findUnique({ where: { id: CACHE_VERSION_KEY } })
+    return row?.value || '0'
+  } catch {
+    return '0'
+  }
+}
+
+async function incrementCacheVersion(): Promise<void> {
+  try {
+    const row = await db.setting.findUnique({ where: { id: CACHE_VERSION_KEY } })
+    const next = String((Number(row?.value) || 0) + 1)
+    if (row) {
+      await db.setting.update({ where: { id: CACHE_VERSION_KEY }, data: { value: next } })
+    } else {
+      await db.setting.create({ data: { id: CACHE_VERSION_KEY, value: next } })
+    }
+  } catch {
+    // ignore
+  }
+}
 
 export async function getAllSettings(): Promise<SettingsMap> {
   const now = Date.now()
+
+  // Check if we have a valid cache (within TTL AND same version)
   if (settingsCache && now - settingsCache.ts < TTL) {
-    return settingsCache.data
+    // Quick version check (only every few seconds to avoid DB hits)
+    if (now - settingsCache.ts < 1000) {
+      // Within 1 second — skip version check, return cache
+      return settingsCache.data
+    }
+    // Check if version changed in DB
+    const currentVersion = await getCacheVersion()
+    if (currentVersion === settingsCache.version) {
+      // Update timestamp but keep data
+      settingsCache = { ...settingsCache, ts: now }
+      return settingsCache.data
+    }
   }
+
+  // Fetch fresh data from DB
   const rows = await db.setting.findMany()
   const map: SettingsMap = {}
   for (const r of rows) map[r.id] = r.value
-  settingsCache = { data: map, ts: now }
+  const version = map[CACHE_VERSION_KEY] || '0'
+  settingsCache = { data: map, ts: now, version }
   return map
 }
 
@@ -23,8 +64,11 @@ export function getSetting(settings: SettingsMap, key: string, fallback = ''): s
   return settings[key] ?? fallback
 }
 
-export function invalidateSettingsCache() {
+export async function invalidateSettingsCache() {
+  // Clear in-memory cache
   settingsCache = null
+  // Increment the DB version so other serverless instances know to refresh
+  await incrementCacheVersion()
 }
 
 // Color settings -> CSS variables
@@ -47,45 +91,45 @@ export function settingsToCssVars(settings: SettingsMap): Record<string, string>
   }
 }
 
-export const getProducts = cache(async () => {
+export async function getProducts() {
   return db.product.findMany({
     orderBy: { order: 'asc' },
     include: { images: { orderBy: { order: 'asc' } }, category: true },
   })
-})
+}
 
-export const getFeaturedProducts = cache(async () => {
+export async function getFeaturedProducts() {
   return db.product.findMany({
     where: { featured: true },
     orderBy: { order: 'asc' },
     include: { images: { orderBy: { order: 'asc' } }, category: true },
   })
-})
+}
 
-export const getVideos = cache(async () => {
+export async function getVideos() {
   return db.video.findMany({
     where: { enabled: true },
     orderBy: { order: 'asc' },
   })
-})
+}
 
-export const getGallery = cache(async () => {
+export async function getGallery() {
   return db.galleryItem.findMany({
     orderBy: { order: 'asc' },
   })
-})
+}
 
-export const getCategories = cache(async () => {
+export async function getCategories() {
   return db.category.findMany({
     orderBy: { order: 'asc' },
   })
-})
+}
 
-export const getSections = cache(async () => {
+export async function getSections() {
   return db.section.findMany({
     orderBy: { order: 'asc' },
   })
-})
+}
 
 export type Spec = { label: string; value: string }
 
@@ -99,16 +143,16 @@ export function parseSpecs(raw: string): Spec[] {
   }
 }
 
-export const getTestimonials = cache(async () => {
+export async function getTestimonials() {
   return db.testimonial.findMany({
     where: { enabled: true },
     orderBy: { order: 'asc' },
   })
-})
+}
 
-export const getFaqs = cache(async () => {
+export async function getFaqs() {
   return db.faq.findMany({
     where: { enabled: true },
     orderBy: { order: 'asc' },
   })
-})
+}
