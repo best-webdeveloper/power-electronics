@@ -5,16 +5,21 @@ import { join } from 'path'
 import { tmpdir } from 'os'
 
 // Directories and files to EXCLUDE from the zip
-const EXCLUDE_DIRS = ['node_modules', '.next', '.git', 'db', 'agent-ctx', 'mini-services', 'examples', 'download', 'upload', 'scripts']
-const EXCLUDE_FILES = ['dev.log', 'server.log', '.env', 'bun.lock', 'custom.db', 'dev.out.log', 'test-download.zip']
+// Note: 'upload' excluded only at project root level (the original uploaded images folder)
+const EXCLUDE_DIRS = ['node_modules', '.next', '.git', 'db', 'agent-ctx', 'mini-services', 'examples', 'download', 'scripts']
+const EXCLUDE_ROOT_DIRS = ['upload'] // Only exclude at root level
+const EXCLUDE_FILES = ['dev.log', 'server.log', '.env', 'bun.lock', 'custom.db', 'dev.out.log', 'test-download.zip', 'updated-source.zip']
 
-function addDirectoryToArchive(archive: any, dirPath: string, rootPath: string) {
+function addDirectoryToArchive(archive: any, dirPath: string, rootPath: string, isRoot: boolean = false) {
   const items = readdirSync(dirPath)
   for (const item of items) {
     const fullPath = join(dirPath, item)
     const relativePath = fullPath.replace(rootPath + '/', '')
 
-    if (EXCLUDE_DIRS.includes(item) || EXCLUDE_FILES.includes(item)) continue
+    // Skip excluded dirs (everywhere) and root-only dirs
+    if (EXCLUDE_DIRS.includes(item)) continue
+    if (isRoot && EXCLUDE_ROOT_DIRS.includes(item)) continue
+    if (EXCLUDE_FILES.includes(item)) continue
 
     let stat
     try {
@@ -24,7 +29,7 @@ function addDirectoryToArchive(archive: any, dirPath: string, rootPath: string) 
     }
 
     if (stat.isDirectory()) {
-      addDirectoryToArchive(archive, fullPath, rootPath)
+      addDirectoryToArchive(archive, fullPath, rootPath, false)
     } else {
       if (stat.size > 10 * 1024 * 1024) continue
       archive.file(fullPath, { name: relativePath })
@@ -51,7 +56,7 @@ export async function GET(req: NextRequest) {
     archive.pipe(output)
 
     // Add all project files
-    addDirectoryToArchive(archive, projectRoot, projectRoot)
+    addDirectoryToArchive(archive, projectRoot, projectRoot, true)
 
     // Include upload directory with images
     const uploadsDir = join(projectRoot, 'public', 'uploads')

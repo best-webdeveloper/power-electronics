@@ -62,7 +62,8 @@ Before clicking Deploy, go to **Settings** → **Environment Variables** and add
 |------|-------|
 | `DATABASE_URL` | `postgresql://neondb_owner:YOUR_NEON_PASSWORD@ep-soft-math-awjcutuf-pooler.c-12.us-east-1.aws.neon.tech/neondb?sslmode=require` |
 | `ADMIN_PASSWORD` | `power123` |
-| `BLOB_READ_WRITE_TOKEN` | *(paste your Vercel Blob token here)* |
+| `BLOB_READ_WRITE_TOKEN` | `vercel_blob_rw_qar5CaIvGqdEtYmg_06UdXQdWgqitixFvMvzqqE1ApVEZZd` |
+| `BLOB_STORE_ID` | `store_qar5CaIvGqdEtYmg` |
 
 8. Click **Deploy**
 9. Wait for the build to complete (~2-3 minutes)
