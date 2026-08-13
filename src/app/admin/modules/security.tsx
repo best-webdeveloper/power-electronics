@@ -1,19 +1,11 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
-import { Loader2, Save, ShieldCheck, Clock, KeyRound, Crown } from 'lucide-react'
-import { toast } from 'sonner'
+import { Loader2, ShieldCheck, Clock, KeyRound, Crown, Lock, Info } from 'lucide-react'
 
 export function SecurityModule() {
-  const [oldPw, setOldPw] = useState('')
-  const [newPw, setNewPw] = useState('')
-  const [confirmPw, setConfirmPw] = useState('')
-  const [saving, setSaving] = useState(false)
   const [loading, setLoading] = useState(true)
   const [sessionTimeout, setSessionTimeout] = useState('8 hours')
 
@@ -26,33 +18,6 @@ export function SecurityModule() {
       })
       .finally(() => setLoading(false))
   }, [])
-
-  async function changePassword(e: React.FormEvent) {
-    e.preventDefault()
-    if (!oldPw || !newPw) return toast.error('All fields required')
-    if (newPw !== confirmPw) return toast.error('New passwords do not match')
-    if (newPw.length < 4) return toast.error('Password too short (min 4 characters)')
-    setSaving(true)
-    try {
-      const res = await fetch('/api/admin/security/password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ oldPassword: oldPw, newPassword: newPw }),
-      })
-      if (!res.ok) {
-        const d = await res.json().catch(() => ({}))
-        throw new Error(d.error || 'Failed')
-      }
-      toast.success('Password updated')
-      setOldPw('')
-      setNewPw('')
-      setConfirmPw('')
-    } catch (e: any) {
-      toast.error(e?.message || 'Failed to change password')
-    } finally {
-      setSaving(false)
-    }
-  }
 
   if (loading) {
     return (
@@ -94,50 +59,27 @@ export function SecurityModule() {
         </p>
       </Card>
 
-      {/* Change password */}
+      {/* Password management info */}
       <Card className="glass p-5">
         <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
-          <KeyRound className="h-4 w-4 text-[var(--brand-primary)]" /> Change Admin Password
+          <KeyRound className="h-4 w-4 text-[var(--brand-primary)]" /> Admin Password
         </h3>
-        <form onSubmit={changePassword} className="space-y-3 max-w-md">
-          <div className="space-y-2">
-            <Label htmlFor="old">Current Password</Label>
-            <Input
-              id="old"
-              type="password"
-              value={oldPw}
-              onChange={(e) => setOldPw(e.target.value)}
-              className="bg-[var(--brand-bg)]/50 border-[var(--brd)]"
-              autoComplete="current-password"
-            />
+        <div className="flex items-start gap-3 rounded-lg bg-[var(--brand-primary)]/10 border border-[var(--brand-primary)]/25 p-4">
+          <Info className="h-5 w-5 text-[var(--brand-primary)] shrink-0 mt-0.5" />
+          <div className="space-y-2 text-sm text-[var(--brand-fg)]/80">
+            <p className="font-medium text-[var(--brand-fg)]">Password is managed in the source code</p>
+            <p>
+              The admin password is set directly in <code className="px-1.5 py-0.5 rounded bg-[var(--brand-bg)]/60 font-mono text-xs">src/lib/admin-auth.ts</code> and is the single source of truth. It is identical in every environment (local, preview, production) with no configuration needed.
+            </p>
+            <p>
+              Environment variables (<code className="px-1.5 py-0.5 rounded bg-[var(--brand-bg)]/60 font-mono text-xs">ADMIN_PASSWORD</code>) and any previously stored database values are <strong>ignored</strong>, so the password here is the one that works everywhere.
+            </p>
+            <p className="flex items-center gap-1.5 pt-1">
+              <Lock className="h-3.5 w-3.5 text-[var(--brand-primary)]" />
+              To change it: edit the <code className="px-1.5 py-0.5 rounded bg-[var(--brand-bg)]/60 font-mono text-xs">CONFIGURED_ADMIN_PASSWORD</code> constant and redeploy.
+            </p>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="new">New Password</Label>
-            <Input
-              id="new"
-              type="password"
-              value={newPw}
-              onChange={(e) => setNewPw(e.target.value)}
-              className="bg-[var(--brand-bg)]/50 border-[var(--brd)]"
-              autoComplete="new-password"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="confirm">Confirm New Password</Label>
-            <Input
-              id="confirm"
-              type="password"
-              value={confirmPw}
-              onChange={(e) => setConfirmPw(e.target.value)}
-              className="bg-[var(--brand-bg)]/50 border-[var(--brd)]"
-              autoComplete="new-password"
-            />
-          </div>
-          <Button type="submit" disabled={saving} className="bg-[var(--brand-primary)] text-[var(--brand-bg)] hover:bg-[var(--brand-accent)]">
-            {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Save className="h-4 w-4 mr-1" />}
-            Update Password
-          </Button>
-        </form>
+        </div>
       </Card>
     </div>
   )

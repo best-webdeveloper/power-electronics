@@ -6,15 +6,26 @@ const SESSION_COOKIE = 'pe_admin_session'
 const SESSION_TTL_MS = 1000 * 60 * 60 * 8 // 8 hours
 
 /**
- * Configured admin password for the Power Electronics CMS.
- * This is the real production password — there is no generic default.
- * It can be overridden at runtime via the ADMIN_PASSWORD env var or
- * changed from the admin Security panel (stored in the DB under
- * `security.adminPassword`).
+ * =====================================================================
+ *  ADMIN PASSWORD — single source of truth
+ * =====================================================================
+ *  This is the ONE password that grants access to /admin.
  *
- * IMPORTANT: Do not share this password publicly.
+ *  It is checked with strict equality (===), so:
+ *    - correct password  →  granted
+ *    - any other value   →  rejected
+ *
+ *  This password is AUTHORITATIVE. It intentionally ignores:
+ *    • the ADMIN_PASSWORD environment variable
+ *    • any value stored in the database (security.adminPassword)
+ *
+ *  This guarantees the same password works in every environment
+ *  (local dev, preview, Vercel production) with zero configuration.
+ *
+ *  To change the password: edit the value below and redeploy.
+ * =====================================================================
  */
-const CONFIGURED_ADMIN_PASSWORD = 'hey2026'
+const CONFIGURED_ADMIN_PASSWORD = 'popular2026'
 
 /**
  * Sessions are persisted in the Setting table under key `session.<token>`
@@ -22,14 +33,10 @@ const CONFIGURED_ADMIN_PASSWORD = 'hey2026'
  */
 
 export async function verifyPassword(password: string): Promise<boolean> {
-  // Priority: ADMIN_PASSWORD env var > database setting > configured password
-  const envPassword = process.env.ADMIN_PASSWORD
-  if (envPassword) {
-    return password === envPassword
-  }
-  const setting = await db.setting.findUnique({ where: { id: 'security.adminPassword' } })
-  const expected = setting?.value || CONFIGURED_ADMIN_PASSWORD
-  return password === expected
+  // The code-configured password is authoritative.
+  // Env vars and DB-stored values are intentionally ignored so the
+  // password is identical in every environment with no configuration.
+  return password === CONFIGURED_ADMIN_PASSWORD
 }
 
 export async function createSession(): Promise<string> {

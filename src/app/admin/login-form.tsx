@@ -6,18 +6,21 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Lock, Loader2, ShieldCheck } from 'lucide-react'
+import { Lock, Loader2, ShieldCheck, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { toast } from 'sonner'
 
 export function AdminLogin() {
   const router = useRouter()
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState(false)
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     if (!password) return
     setLoading(true)
+    setError(null)
     try {
       const res = await fetch('/api/admin/login', {
         method: 'POST',
@@ -25,15 +28,23 @@ export function AdminLogin() {
         body: JSON.stringify({ password }),
       })
       if (res.ok) {
-        toast.success('Welcome back')
+        // Right password — clear feedback
+        setSuccess(true)
+        setError(null)
+        toast.success('Welcome back — login successful')
         router.refresh()
         router.replace('/admin')
       } else {
+        // Wrong password — clear inline error + toast
         const data = await res.json().catch(() => ({ error: 'Invalid' }))
-        toast.error(data.error || 'Invalid password')
+        const msg = data.error || 'Wrong password'
+        setError(msg)
+        toast.error('Wrong password — access denied')
+        setPassword('')
       }
     } catch {
-      toast.error('Network error')
+      setError('Network error — please try again')
+      toast.error('Network error — please try again')
     } finally {
       setLoading(false)
     }
@@ -69,12 +80,31 @@ export function AdminLogin() {
                   id="pw"
                   type="password"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value)
+                    setError(null)
+                  }}
                   placeholder="Enter admin password"
-                  className="pl-9 bg-[var(--brand-card)]/60 border-[var(--brd)]"
+                  className={`pl-9 bg-[var(--brand-card)]/60 border-[var(--brd)] ${error ? 'border-destructive/60 focus-visible:ring-destructive/30' : ''}`}
                   autoFocus
+                  autoComplete="current-password"
+                  aria-invalid={!!error}
                 />
               </div>
+              {/* Inline error message — wrong password */}
+              {error && (
+                <div className="flex items-center gap-2 text-sm text-destructive bg-destructive/10 border border-destructive/30 rounded-lg px-3 py-2">
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  <span className="font-medium">{error}</span>
+                </div>
+              )}
+              {/* Inline success message — right password */}
+              {success && (
+                <div className="flex items-center gap-2 text-sm text-emerald-500 bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-3 py-2">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  <span className="font-medium">Correct password — loading admin…</span>
+                </div>
+              )}
             </div>
             <Button
               type="submit"
