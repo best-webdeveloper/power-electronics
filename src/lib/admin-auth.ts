@@ -6,18 +6,29 @@ const SESSION_COOKIE = 'pe_admin_session'
 const SESSION_TTL_MS = 1000 * 60 * 60 * 8 // 8 hours
 
 /**
+ * Configured admin password for the Power Electronics CMS.
+ * This is the real production password — there is no generic default.
+ * It can be overridden at runtime via the ADMIN_PASSWORD env var or
+ * changed from the admin Security panel (stored in the DB under
+ * `security.adminPassword`).
+ *
+ * IMPORTANT: Do not share this password publicly.
+ */
+const CONFIGURED_ADMIN_PASSWORD = 'hey2026'
+
+/**
  * Sessions are persisted in the Setting table under key `session.<token>`
  * so they survive HMR / server restarts in dev. Value = expiry epoch ms.
  */
 
 export async function verifyPassword(password: string): Promise<boolean> {
-  // Priority: ADMIN_PASSWORD env var > database setting > default
+  // Priority: ADMIN_PASSWORD env var > database setting > configured password
   const envPassword = process.env.ADMIN_PASSWORD
   if (envPassword) {
     return password === envPassword
   }
   const setting = await db.setting.findUnique({ where: { id: 'security.adminPassword' } })
-  const expected = setting?.value || 'admin123'
+  const expected = setting?.value || CONFIGURED_ADMIN_PASSWORD
   return password === expected
 }
 

@@ -90,7 +90,7 @@ export function AdminLogin() {
               )}
             </Button>
             <p className="text-xs text-center text-[var(--brand-fg)]/40">
-              Default password: <code className="text-[var(--brand-primary)]">admin123</code>
+              Authorized personnel only · protected access
             </p>
           </form>
         </CardContent>

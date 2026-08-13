@@ -36,6 +36,7 @@ export function SiteFooter({
 }: FooterProps) {
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null)
   const [installable, setInstallable] = useState(false)
+  const [installed, setInstalled] = useState(false)
 
   useEffect(() => {
     const handler = (e: Event) => {
@@ -43,19 +44,41 @@ export function SiteFooter({
       setDeferredPrompt(e)
       setInstallable(true)
     }
+    const installedHandler = () => {
+      setInstalled(true)
+      setInstallable(false)
+      setDeferredPrompt(null)
+    }
     window.addEventListener('beforeinstallprompt', handler)
-    return () => window.removeEventListener('beforeinstallprompt', handler)
+    window.addEventListener('appinstalled', installedHandler)
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handler)
+      window.removeEventListener('appinstalled', installedHandler)
+    }
   }, [])
 
   const handleInstall = async () => {
+    if (installed) {
+      toast.info('App is already installed on this device')
+      return
+    }
     if (deferredPrompt) {
+      // Trigger the native PWA install prompt
       deferredPrompt.prompt()
-      const { outcome } = await deferredPrompt.userChoice
-      if (outcome === 'accepted') toast.success('App installing...')
+      try {
+        const { outcome } = await deferredPrompt.userChoice
+        if (outcome === 'accepted') {
+          toast.success('Installing Power Electronics app…')
+        } else {
+          toast.message('Installation cancelled')
+        }
+      } catch {
+        // ignore
+      }
       setDeferredPrompt(null)
       setInstallable(false)
     } else {
-      toast.info('To install: tap your browser menu and choose "Add to Home Screen"')
+      toast.info('To install as an app: open your browser menu and choose "Add to Home Screen" or "Install app".')
     }
   }
 
@@ -83,10 +106,11 @@ export function SiteFooter({
             </div>
             <button
               onClick={handleInstall}
-              className="shrink-0 inline-flex items-center gap-2 rounded-full bg-[var(--brand-primary)] px-6 py-3 text-sm font-semibold text-[var(--brand-primary-foreground,#0a0a0b)] hover:brightness-110 transition shadow-lg shadow-[var(--brand-primary)]/25"
+              disabled={installed}
+              className="shrink-0 inline-flex items-center gap-2 rounded-full bg-[var(--brand-primary)] px-6 py-3 text-sm font-semibold text-[var(--brand-primary-foreground,#0a0a0b)] hover:brightness-110 transition shadow-lg shadow-[var(--brand-primary)]/25 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <Download className="h-4 w-4" />
-              {installable ? 'Install Now' : 'Install PWA'}
+              {installed ? 'App Installed' : installable ? 'Install Now' : 'Install as App'}
             </button>
           </div>
         </div>
