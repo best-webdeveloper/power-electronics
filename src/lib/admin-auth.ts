@@ -7,25 +7,51 @@ const SESSION_TTL_MS = 1000 * 60 * 60 * 8 // 8 hours
 
 /**
  * =====================================================================
- *  ADMIN PASSWORD — single source of truth
+ *  ADMIN PASSWORD — default / fallback
  * =====================================================================
- *  This is the ONE password that grants access to /admin.
+ *  This is the INITIAL password that grants access to /admin.
  *
- *  It is checked with strict equality (===), so:
- *    - correct password  →  granted
- *    - any other value   →  rejected
+ *  It is used as the fallback when no password has been set yet from
+ *  the Security panel. Once an admin changes the password from the
+ *  Security panel (Admin → Advanced Settings → Security), the new
+ *  password is persisted in the database (Setting.id =
+ *  `security.adminPassword`) and becomes the authoritative password.
  *
- *  This password is AUTHORITATIVE. It intentionally ignores:
- *    • the ADMIN_PASSWORD environment variable
- *    • any value stored in the database (security.adminPassword)
- *
- *  This guarantees the same password works in every environment
- *  (local dev, preview, Vercel production) with zero configuration.
- *
- *  To change the password: edit the value below and redeploy.
+ *  To reset the password back to this default, simply delete the
+ *  `security.adminPassword` row from the Setting table.
  * =====================================================================
  */
-const CONFIGURED_ADMIN_PASSWORD = 'popular2026'
+const CONFIGURED_ADMIN_PASSWORD = 'power2026'
+
+/**
+ * The Setting row that stores the current admin password (if it has
+ * been changed from the default above).
+ */
+export const ADMIN_PASSWORD_SETTING_KEY = 'security.adminPassword'
+
+/**
+ * Returns the currently effective admin password.
+ *
+ * Resolution order:
+ *   1. The value stored in the database under `security.adminPassword`
+ *      (set by the admin from the Security panel) — if present.
+ *   2. The `CONFIGURED_ADMIN_PASSWORD` constant above (the default).
+ *
+ * Environment variables (`ADMIN_PASSWORD`) are intentionally ignored
+ * so the password is identical in every environment with no extra
+ * configuration.
+ */
+export async function getEffectiveAdminPassword(): Promise<string> {
+  try {
+    const row = await db.setting.findUnique({
+      where: { id: ADMIN_PASSWORD_SETTING_KEY },
+    })
+    if (row && row.value) return row.value
+  } catch {
+    // ignore DB errors — fall back to default
+  }
+  return CONFIGURED_ADMIN_PASSWORD
+}
 
 /**
  * Sessions are persisted in the Setting table under key `session.<token>`
@@ -33,10 +59,24 @@ const CONFIGURED_ADMIN_PASSWORD = 'popular2026'
  */
 
 export async function verifyPassword(password: string): Promise<boolean> {
-  // The code-configured password is authoritative.
-  // Env vars and DB-stored values are intentionally ignored so the
-  // password is identical in every environment with no configuration.
-  return password === CONFIGURED_ADMIN_PASSWORD
+  // The DB-stored password is authoritative if it exists; otherwise we
+  // fall back to the code-configured default. Env vars are intentionally
+  // ignored so the password is identical in every environment with no
+  // configuration.
+  const effective = await getEffectiveAdminPassword()
+  return password === effective
+}
+
+/**
+ * Persists a new admin password to the database so it becomes the
+ * authoritative password going forward (until changed again).
+ */
+export async function setAdminPassword(newPassword: string): Promise<void> {
+  await db.setting.upsert({
+    where: { id: ADMIN_PASSWORD_SETTING_KEY },
+    update: { value: String(newPassword) },
+    create: { id: ADMIN_PASSWORD_SETTING_KEY, value: String(newPassword) },
+  })
 }
 
 export async function createSession(): Promise<string> {

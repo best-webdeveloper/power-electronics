@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { db } from '@/lib/db'
-import { requireAdmin, verifyPassword } from '@/lib/admin-auth'
+import { requireAdmin, verifyPassword, setAdminPassword } from '@/lib/admin-auth'
 import { invalidateSettingsCache } from '@/lib/settings'
 
 export async function POST(req: NextRequest) {
@@ -12,18 +11,20 @@ export async function POST(req: NextRequest) {
     if (!oldPassword || !newPassword) {
       return NextResponse.json({ error: 'Old and new passwords required' }, { status: 400 })
     }
-    if (newPassword.length < 4) {
-      return NextResponse.json({ error: 'New password too short' }, { status: 400 })
+    if (typeof newPassword !== 'string' || newPassword.length < 4) {
+      return NextResponse.json({ error: 'New password must be at least 4 characters' }, { status: 400 })
+    }
+    if (newPassword.length > 200) {
+      return NextResponse.json({ error: 'New password too long' }, { status: 400 })
     }
     const ok = await verifyPassword(oldPassword)
     if (!ok) {
       return NextResponse.json({ error: 'Current password is incorrect' }, { status: 401 })
     }
-    await db.setting.upsert({
-      where: { id: 'security.adminPassword' },
-      update: { value: String(newPassword) },
-      create: { id: 'security.adminPassword', value: String(newPassword) },
-    })
+    // Persist the new password to the DB so it becomes the authoritative
+    // password going forward (the default in admin-auth.ts is only a
+    // fallback used until the first change).
+    await setAdminPassword(newPassword)
     invalidateSettingsCache()
     return NextResponse.json({ ok: true })
   } catch (e: any) {
