@@ -483,3 +483,252 @@ select:focus {
 .text-shadow-soft {
   text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7), 0 1px 4px rgba(0, 0, 0, 0.5);
 }
+
+/* =====================================================================
+   VIBRANT SECTION COLOR SYSTEM + TEXTURES
+   Each section gets two accent colors (--sa, --sb) for rich gradients.
+   Separate values for dark (.dark / default) and light (html.light) modes.
+   ===================================================================== */
+
+:root,
+.dark {
+  /* Hero — gold + royal purple */
+  --sa-hero: #d4a35a;
+  --sb-hero: #7c3aed;
+  /* Brands — teal + cyan */
+  --sa-brands: #14b8a6;
+  --sb-brands: #06b6d4;
+  /* About — rose + orange */
+  --sa-about: #f43f5e;
+  --sb-about: #f97316;
+  /* Products — emerald + lime */
+  --sa-products: #10b981;
+  --sb-products: #84cc16;
+  /* Videos — violet + fuchsia */
+  --sa-videos: #8b5cf6;
+  --sb-videos: #d946ef;
+  /* Gallery — amber + orange */
+  --sa-gallery: #f59e0b;
+  --sb-gallery: #fb923c;
+  /* Combos — crimson + gold */
+  --sa-combos: #ef4444;
+  --sb-combos: #eab308;
+  /* Testimonials — sky + indigo */
+  --sa-testimonials: #0ea5e9;
+  --sb-testimonials: #6366f1;
+  /* FAQ — cyan + teal */
+  --sa-faq: #06b6d4;
+  --sb-faq: #14b8a6;
+  /* Contact — purple + magenta */
+  --sa-contact: #a855f7;
+  --sb-contact: #ec4899;
+  /* Footer — gold + amber */
+  --sa-footer: #d4a35a;
+  --sb-footer: #f59e0b;
+}
+
+html.light {
+  /* Light mode — slightly deeper, more saturated accents for contrast on white */
+  --sa-hero: #b8842e;
+  --sb-hero: #6d28d9;
+  --sa-brands: #0d9488;
+  --sb-brands: #0891b2;
+  --sa-about: #e11d48;
+  --sb-about: #ea580c;
+  --sa-products: #059669;
+  --sb-products: #65a30d;
+  --sa-videos: #7c3aed;
+  --sb-videos: #c026d3;
+  --sa-gallery: #d97706;
+  --sb-gallery: #ea580c;
+  --sa-combos: #dc2626;
+  --sb-combos: #ca8a04;
+  --sa-testimonials: #0284c7;
+  --sb-testimonials: #4f46e5;
+  --sa-faq: #0891b2;
+  --sb-faq: #0d9488;
+  --sa-contact: #9333ea;
+  --sb-contact: #db2777;
+  --sa-footer: #b8842e;
+  --sb-footer: #d97706;
+}
+
+/* ---------- Texture overlays (SVG data URIs, theme-agnostic) ---------- */
+.tex-dots {
+  background-image: radial-gradient(circle, color-mix(in oklch, var(--brand-fg) 14%, transparent) 1px, transparent 1.5px);
+  background-size: 26px 26px;
+}
+.tex-grid {
+  background-image:
+    linear-gradient(color-mix(in oklch, var(--brand-fg) 8%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklch, var(--brand-fg) 8%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+.tex-diagonal {
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0,
+    transparent 18px,
+    color-mix(in oklch, var(--brand-fg) 6%, transparent) 18px,
+    color-mix(in oklch, var(--brand-fg) 6%, transparent) 19px
+  );
+}
+.tex-topo {
+  background-image:
+    radial-gradient(ellipse at 20% 30%, color-mix(in oklch, var(--brand-fg) 7%, transparent) 0%, transparent 40%),
+    radial-gradient(ellipse at 80% 70%, color-mix(in oklch, var(--brand-fg) 7%, transparent) 0%, transparent 40%),
+    radial-gradient(ellipse at 50% 50%, color-mix(in oklch, var(--brand-fg) 5%, transparent) 0%, transparent 50%);
+}
+.tex-cross {
+  background-image:
+    linear-gradient(color-mix(in oklch, var(--brand-fg) 8%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklch, var(--brand-fg) 8%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: center;
+  -webkit-mask-image: radial-gradient(circle, black 1.2px, transparent 1.5px);
+  mask-image: radial-gradient(circle, black 1.2px, transparent 1.5px);
+  -webkit-mask-size: 32px 32px;
+  mask-size: 32px 32px;
+}
+.tex-waves {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M0 40 Q20 20 40 40 T80 40' stroke='%23ffffff' stroke-opacity='0.05' fill='none' stroke-width='1'/%3E%3Cpath d='M0 60 Q20 40 40 60 T80 60' stroke='%23ffffff' stroke-opacity='0.04' fill='none' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+/* ---------- Per-section vibrant backgrounds ---------- */
+/* Each layers: base tint + dual-color gradient blobs + texture overlay.
+   Tints are subtle in dark mode (overlays on dark bg) and soft pastel washes in light mode. */
+
+.sec-bg-hero {
+  background:
+    radial-gradient(ellipse 60% 50% at 15% 20%, color-mix(in oklch, var(--sa-hero) 22%, transparent), transparent 60%),
+    radial-gradient(ellipse 55% 50% at 85% 80%, color-mix(in oklch, var(--sb-hero) 22%, transparent), transparent 60%),
+    radial-gradient(ellipse 70% 60% at 50% 50%, color-mix(in oklch, var(--sa-hero) 8%, transparent), transparent 70%);
+}
+html.light .sec-bg-hero {
+  background:
+    radial-gradient(ellipse 60% 50% at 15% 20%, color-mix(in oklch, var(--sa-hero) 18%, transparent), transparent 60%),
+    radial-gradient(ellipse 55% 50% at 85% 80%, color-mix(in oklch, var(--sb-hero) 16%, transparent), transparent 60%);
+}
+.sec-bg-brands {
+  background:
+    linear-gradient(120deg, color-mix(in oklch, var(--sa-brands) 14%, transparent), color-mix(in oklch, var(--sb-brands) 14%, transparent));
+}
+html.light .sec-bg-brands {
+  background:
+    linear-gradient(120deg, color-mix(in oklch, var(--sa-brands) 12%, transparent), color-mix(in oklch, var(--sb-brands) 12%, transparent));
+}
+.sec-bg-about {
+  background:
+    radial-gradient(circle at 20% 30%, color-mix(in oklch, var(--sa-about) 20%, transparent), transparent 55%),
+    radial-gradient(circle at 80% 70%, color-mix(in oklch, var(--sb-about) 20%, transparent), transparent 55%);
+}
+html.light .sec-bg-about {
+  background:
+    radial-gradient(circle at 20% 30%, color-mix(in oklch, var(--sa-about) 15%, transparent), transparent 55%),
+    radial-gradient(circle at 80% 70%, color-mix(in oklch, var(--sb-about) 15%, transparent), transparent 55%);
+}
+.sec-bg-products {
+  background:
+    radial-gradient(ellipse 50% 60% at 10% 10%, color-mix(in oklch, var(--sa-products) 18%, transparent), transparent 60%),
+    radial-gradient(ellipse 55% 55% at 90% 90%, color-mix(in oklch, var(--sb-products) 18%, transparent), transparent 60%);
+}
+html.light .sec-bg-products {
+  background:
+    radial-gradient(ellipse 50% 60% at 10% 10%, color-mix(in oklch, var(--sa-products) 14%, transparent), transparent 60%),
+    radial-gradient(ellipse 55% 55% at 90% 90%, color-mix(in oklch, var(--sb-products) 14%, transparent), transparent 60%);
+}
+.sec-bg-videos {
+  background:
+    radial-gradient(ellipse 60% 60% at 20% 30%, color-mix(in oklch, var(--sa-videos) 22%, transparent), transparent 60%),
+    radial-gradient(ellipse 60% 60% at 80% 70%, color-mix(in oklch, var(--sb-videos) 22%, transparent), transparent 60%);
+}
+html.light .sec-bg-videos {
+  background:
+    radial-gradient(ellipse 60% 60% at 20% 30%, color-mix(in oklch, var(--sa-videos) 16%, transparent), transparent 60%),
+    radial-gradient(ellipse 60% 60% at 80% 70%, color-mix(in oklch, var(--sb-videos) 16%, transparent), transparent 60%);
+}
+.sec-bg-gallery {
+  background:
+    linear-gradient(135deg, color-mix(in oklch, var(--sa-gallery) 16%, transparent), color-mix(in oklch, var(--sb-gallery) 16%, transparent));
+}
+html.light .sec-bg-gallery {
+  background:
+    linear-gradient(135deg, color-mix(in oklch, var(--sa-gallery) 13%, transparent), color-mix(in oklch, var(--sb-gallery) 13%, transparent));
+}
+.sec-bg-combos {
+  background:
+    radial-gradient(ellipse 55% 55% at 25% 25%, color-mix(in oklch, var(--sa-combos) 20%, transparent), transparent 60%),
+    radial-gradient(ellipse 55% 55% at 75% 75%, color-mix(in oklch, var(--sb-combos) 20%, transparent), transparent 60%);
+}
+html.light .sec-bg-combos {
+  background:
+    radial-gradient(ellipse 55% 55% at 25% 25%, color-mix(in oklch, var(--sa-combos) 15%, transparent), transparent 60%),
+    radial-gradient(ellipse 55% 55% at 75% 75%, color-mix(in oklch, var(--sb-combos) 15%, transparent), transparent 60%);
+}
+.sec-bg-testimonials {
+  background:
+    radial-gradient(circle at 15% 25%, color-mix(in oklch, var(--sa-testimonials) 18%, transparent), transparent 55%),
+    radial-gradient(circle at 85% 75%, color-mix(in oklch, var(--sb-testimonials) 18%, transparent), transparent 55%);
+}
+html.light .sec-bg-testimonials {
+  background:
+    radial-gradient(circle at 15% 25%, color-mix(in oklch, var(--sa-testimonials) 14%, transparent), transparent 55%),
+    radial-gradient(circle at 85% 75%, color-mix(in oklch, var(--sb-testimonials) 14%, transparent), transparent 55%);
+}
+.sec-bg-faq {
+  background:
+    linear-gradient(110deg, color-mix(in oklch, var(--sa-faq) 14%, transparent), color-mix(in oklch, var(--sb-faq) 14%, transparent));
+}
+html.light .sec-bg-faq {
+  background:
+    linear-gradient(110deg, color-mix(in oklch, var(--sa-faq) 11%, transparent), color-mix(in oklch, var(--sb-faq) 11%, transparent));
+}
+.sec-bg-contact {
+  background:
+    radial-gradient(ellipse 60% 60% at 20% 20%, color-mix(in oklch, var(--sa-contact) 20%, transparent), transparent 60%),
+    radial-gradient(ellipse 60% 60% at 80% 80%, color-mix(in oklch, var(--sb-contact) 20%, transparent), transparent 60%);
+}
+html.light .sec-bg-contact {
+  background:
+    radial-gradient(ellipse 60% 60% at 20% 20%, color-mix(in oklch, var(--sa-contact) 15%, transparent), transparent 60%),
+    radial-gradient(ellipse 60% 60% at 80% 80%, color-mix(in oklch, var(--sb-contact) 15%, transparent), transparent 60%);
+}
+.sec-bg-footer {
+  background:
+    linear-gradient(135deg, color-mix(in oklch, var(--sa-footer) 14%, transparent), color-mix(in oklch, var(--sb-footer) 14%, transparent));
+}
+html.light .sec-bg-footer {
+  background:
+    linear-gradient(135deg, color-mix(in oklch, var(--sa-footer) 12%, transparent), color-mix(in oklch, var(--sb-footer) 12%, transparent));
+}
+
+/* Animated floating color orbs (reusable) */
+@keyframes orb-float-1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(30px, -40px) scale(1.1); }
+}
+@keyframes orb-float-2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-40px, 30px) scale(1.08); }
+}
+.orb-a {
+  animation: orb-float-1 14s ease-in-out infinite;
+}
+.orb-b {
+  animation: orb-float-2 17s ease-in-out infinite;
+}
+
+/* Multi-color gradient text (rainbow-ish, for section eyebrows) */
+.eyebrow-rainbow {
+  background: linear-gradient(90deg, var(--sa-hero, var(--brand-primary)), var(--sb-hero, var(--brand-accent)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Section top/bottom fade so backgrounds blend between sections */
+.sec-blend {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, black 60px, black calc(100% - 60px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, black 60px, black calc(100% - 60px), transparent 100%);
+}

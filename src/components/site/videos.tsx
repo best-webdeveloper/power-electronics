@@ -21,7 +21,6 @@ export function Videos({ eyebrow, title, description, viewMoreLabel, videos }: V
   const [paused, setPaused] = useState(false)
   const [player, setPlayer] = useState<Video | null>(null)
   const [gridOpen, setGridOpen] = useState(false)
-  const trackRef = useRef<HTMLDivElement>(null)
 
   useDismissOnEscape(gridOpen, () => setGridOpen(false))
 
@@ -31,21 +30,32 @@ export function Videos({ eyebrow, title, description, viewMoreLabel, videos }: V
 
   useEffect(() => {
     if (paused || list.length <= 1) return
-    const t = setInterval(next, 4500)
+    const t = setInterval(next, 5000)
     return () => clearInterval(t)
   }, [paused, list.length, next])
 
   if (!list.length) return null
 
+  // Compute siblings for the diagonal peek layout.
+  // prevVideo peeks at TOP-LEFT, nextVideo peeks at BOTTOM-RIGHT.
+  const prevIdx = (index - 1 + list.length) % list.length
+  const nextIdx = (index + 1) % list.length
+  const active = list[index]
+  const prevVideo = list.length > 1 ? list[prevIdx] : null
+  const nextVideo = list.length > 1 ? list[nextIdx] : null
+
   return (
-    <section id="videos" className="relative py-24 sm:py-32 px-4 sm:px-6 overflow-hidden">
+    <section id="videos" className="relative py-24 sm:py-32 px-4 sm:px-6 overflow-hidden sec-bg-videos">
+      {/* Texture + animated orbs */}
       <div className="absolute inset-0 -z-10">
-        <div className="absolute top-1/3 right-1/4 h-72 w-72 rounded-full bg-[var(--brand-accent)]/8 blur-3xl" />
+        <div className="absolute inset-0 tex-dots opacity-30" />
+        <div className="absolute top-10 left-10 h-64 w-64 rounded-full bg-[var(--sa-videos)]/20 blur-3xl orb-a" />
+        <div className="absolute bottom-10 right-10 h-72 w-72 rounded-full bg-[var(--sb-videos)]/20 blur-3xl orb-b" />
       </div>
 
       <div className="max-w-6xl mx-auto">
         <Reveal className="text-center mb-12">
-          <span className="inline-block text-xs font-semibold tracking-[0.3em] text-[var(--brand-primary)] uppercase">
+          <span className="inline-block text-xs font-semibold tracking-[0.3em] uppercase" style={{ color: 'var(--sa-videos)' }}>
             {eyebrow}
           </span>
           <h2 className="mt-3 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--brand-fg)]">
@@ -54,124 +64,136 @@ export function Videos({ eyebrow, title, description, viewMoreLabel, videos }: V
           <p className="mt-4 text-[var(--brand-fg)]/60 max-w-2xl mx-auto">{description}</p>
         </Reveal>
 
-        {/* Ribbon */}
+        {/* === Diagonal peek carousel === */}
         <div
-          className="relative h-[440px] flex items-center justify-center"
+          className="relative flex items-center justify-center min-h-[460px] sm:min-h-[540px]"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
-          ref={trackRef}
         >
-          {/* curved ribbon guide */}
-          <svg
-            className="absolute inset-0 w-full h-full opacity-20 pointer-events-none"
-            viewBox="0 0 1000 440"
-            fill="none"
-            preserveAspectRatio="none"
-          >
-            <path
-              d="M-50 220 Q 250 80 500 220 T 1050 220"
-              stroke="var(--brand-primary)"
-              strokeWidth="1"
-              strokeDasharray="4 6"
-            />
-          </svg>
-
-          {list.map((v, i) => {
-            const offset = i - index
-            const normalized = ((offset + list.length / 2) % list.length) - Math.floor(list.length / 2)
-            const abs = Math.abs(normalized)
-            if (abs > 2) return null
-            const isActive = normalized === 0
-            const x = normalized * 180
-            // ribbon curve: center high, sides low
-            const y = isActive ? 0 : abs * 36 * (normalized > 0 ? 1 : 1)
-            const scale = isActive ? 1 : 0.7 - abs * 0.07
-            const rotate = normalized * -10
-            const z = 30 - abs * 10
-            const opacity = 1 - abs * 0.28
-            return (
-              <motion.div
-                key={v.id}
-                className="absolute cursor-pointer"
-                style={{ zIndex: z }}
-                animate={{ x, y, scale, rotate, opacity }}
-                transition={{ type: 'spring', damping: 24, stiffness: 200 }}
-                onClick={() => (isActive ? setPlayer(v) : setIndex(i))}
-              >
-                <div className="relative h-[300px] w-[180px] sm:h-[340px] sm:w-[210px] rounded-3xl overflow-hidden ring-1 ring-white/10 shadow-2xl shadow-black/60">
-                  <Image
-                    src={v.thumbnail}
-                    alt={v.title}
-                    fill
-                    className="object-cover"
-                    sizes="210px"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/30" />
-                  <div className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/50 backdrop-blur px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-white">
-                    {v.platform === 'instagram' ? (
-                      <Instagram className="h-3 w-3" />
-                    ) : (
-                      <Music className="h-3 w-3" />
-                    )}
-                    {v.platform}
-                  </div>
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <motion.div
-                      whileHover={{ scale: 1.1 }}
-                      className="h-14 w-14 rounded-full bg-[var(--brand-primary)]/90 backdrop-blur flex items-center justify-center shadow-xl"
-                    >
-                      <Play className="h-6 w-6 text-[var(--brand-primary-foreground,#0a0a0b)] ml-0.5" fill="currentColor" />
-                    </motion.div>
-                  </div>
-                  <div className="absolute bottom-0 inset-x-0 p-4">
-                    <h3 className="text-sm font-bold text-white leading-snug line-clamp-2">{v.title}</h3>
-                    {isActive && (
-                      <p className="mt-1 text-[11px] text-white/70 line-clamp-2">{v.description}</p>
-                    )}
-                  </div>
+          {/* PREVIOUS video — peeks at TOP-LEFT, smaller, tilted */}
+          {prevVideo && (
+            <motion.button
+              key={`prev-${prevVideo.id}`}
+              onClick={prev}
+              initial={false}
+              animate={{ opacity: 1, x: 0, y: 0, scale: 1, rotate: -8 }}
+              transition={{ type: 'spring', damping: 26, stiffness: 220 }}
+              className="absolute z-20 left-[2%] sm:left-[8%] top-[6%] sm:top-[8%] cursor-pointer group"
+              aria-label="Previous video"
+            >
+              <div className="relative h-[200px] w-[120px] sm:h-[260px] sm:w-[160px] rounded-2xl overflow-hidden ring-1 ring-white/15 shadow-2xl shadow-black/50 brightness-75 group-hover:brightness-100 transition">
+                <Image src={prevVideo.thumbnail} alt={prevVideo.title} fill className="object-cover" sizes="160px" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+                <div className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/50 backdrop-blur px-1.5 py-0.5 text-[8px] font-bold uppercase text-white">
+                  {prevVideo.platform === 'instagram' ? <Instagram className="h-2.5 w-2.5" /> : <Music className="h-2.5 w-2.5" />}
+                  Prev
                 </div>
-              </motion.div>
-            )
-          })}
-        </div>
+              </div>
+              {/* diagonal connector arrow */}
+              <div className="hidden sm:flex absolute -bottom-3 -right-3 h-8 w-8 rounded-full glass-strong items-center justify-center shadow-lg">
+                <ChevronLeft className="h-4 w-4 text-[var(--brand-fg)]" />
+              </div>
+            </motion.button>
+          )}
 
-        {/* Controls */}
-        <div className="mt-6 flex items-center justify-center gap-4">
+          {/* ACTIVE video — centered, large, full focus */}
+          <motion.div
+            key={`active-${active.id}`}
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ type: 'spring', damping: 24, stiffness: 200 }}
+            className="relative z-30 cursor-pointer"
+            onClick={() => setPlayer(active)}
+          >
+            {/* glow ring behind active */}
+            <div className="absolute -inset-6 rounded-[2rem] bg-gradient-to-br from-[var(--sa-videos)]/40 to-[var(--sb-videos)]/40 blur-2xl opacity-70" />
+            <div className="relative h-[380px] w-[230px] sm:h-[480px] sm:w-[290px] rounded-[1.75rem] overflow-hidden ring-2 ring-[var(--sa-videos)]/40 shadow-2xl shadow-black/70">
+              <Image src={active.thumbnail} alt={active.title} fill className="object-cover" sizes="290px" priority />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/30" />
+              <div className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/50 backdrop-blur px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-white">
+                {active.platform === 'instagram' ? <Instagram className="h-3 w-3" /> : <Music className="h-3 w-3" />}
+                {active.platform}
+              </div>
+              <div className="absolute inset-0 flex items-center justify-center">
+                <motion.div
+                  whileHover={{ scale: 1.12 }}
+                  className="h-16 w-16 rounded-full bg-gradient-to-br from-[var(--sa-videos)] to-[var(--sb-videos)] flex items-center justify-center shadow-xl shadow-[var(--sa-videos)]/40"
+                >
+                  <Play className="h-7 w-7 text-white ml-0.5" fill="currentColor" />
+                </motion.div>
+              </div>
+              <div className="absolute bottom-0 inset-x-0 p-5">
+                <h3 className="text-base font-bold text-white leading-snug line-clamp-2">{active.title}</h3>
+                <p className="mt-1.5 text-xs text-white/75 line-clamp-2">{active.description}</p>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* NEXT video — peeks at BOTTOM-RIGHT, smaller, tilted opposite */}
+          {nextVideo && (
+            <motion.button
+              key={`next-${nextVideo.id}`}
+              onClick={next}
+              initial={false}
+              animate={{ opacity: 1, x: 0, y: 0, scale: 1, rotate: 8 }}
+              transition={{ type: 'spring', damping: 26, stiffness: 220 }}
+              className="absolute z-20 right-[2%] sm:right-[8%] bottom-[6%] sm:bottom-[8%] cursor-pointer group"
+              aria-label="Next video"
+            >
+              <div className="relative h-[200px] w-[120px] sm:h-[260px] sm:w-[160px] rounded-2xl overflow-hidden ring-1 ring-white/15 shadow-2xl shadow-black/50 brightness-75 group-hover:brightness-100 transition">
+                <Image src={nextVideo.thumbnail} alt={nextVideo.title} fill className="object-cover" sizes="160px" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+                <div className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/50 backdrop-blur px-1.5 py-0.5 text-[8px] font-bold uppercase text-white">
+                  {nextVideo.platform === 'instagram' ? <Instagram className="h-2.5 w-2.5" /> : <Music className="h-2.5 w-2.5" />}
+                  Next
+                </div>
+              </div>
+              {/* diagonal connector arrow */}
+              <div className="hidden sm:flex absolute -top-3 -left-3 h-8 w-8 rounded-full glass-strong items-center justify-center shadow-lg">
+                <ChevronRight className="h-4 w-4 text-[var(--brand-fg)]" />
+              </div>
+            </motion.button>
+          )}
+
+          {/* Big prev/next buttons (always accessible) */}
           <button
             onClick={prev}
-            className="h-11 w-11 inline-flex items-center justify-center rounded-full glass hover:bg-white/10 transition"
-            aria-label="Previous"
+            className="absolute left-1 sm:left-3 top-1/2 -translate-y-1/2 z-40 h-11 w-11 inline-flex items-center justify-center rounded-full glass-strong hover:bg-[var(--sa-videos)]/30 transition shadow-lg"
+            aria-label="Previous video"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
-          <div className="flex items-center gap-1.5">
-            {list.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => setIndex(i)}
-                className="h-1.5 rounded-full transition-all"
-                style={{
-                  width: i === index ? 28 : 8,
-                  background: i === index ? 'var(--brand-primary)' : 'rgba(255,255,255,0.2)',
-                }}
-              />
-            ))}
-          </div>
           <button
             onClick={next}
-            className="h-11 w-11 inline-flex items-center justify-center rounded-full glass hover:bg-white/10 transition"
-            aria-label="Next"
+            className="absolute right-1 sm:right-3 top-1/2 -translate-y-1/2 z-40 h-11 w-11 inline-flex items-center justify-center rounded-full glass-strong hover:bg-[var(--sb-videos)]/30 transition shadow-lg"
+            aria-label="Next video"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
         </div>
 
+        {/* Dots */}
+        <div className="mt-6 flex items-center justify-center gap-1.5">
+          {list.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => setIndex(i)}
+              className="h-1.5 rounded-full transition-all"
+              style={{
+                width: i === index ? 32 : 8,
+                background: i === index ? 'var(--sa-videos)' : 'color-mix(in oklch, var(--brand-fg) 22%, transparent)',
+              }}
+              aria-label={`Go to video ${i + 1}`}
+            />
+          ))}
+        </div>
+
         <Reveal className="mt-10 text-center">
           <button
             onClick={() => setGridOpen(true)}
-            className="inline-flex items-center gap-2 rounded-full glass-strong px-7 py-3.5 text-sm font-semibold text-[var(--brand-fg)] hover:bg-white/10 transition shadow-lg"
+            className="inline-flex items-center gap-2 rounded-full glass-strong px-7 py-3.5 text-sm font-semibold text-[var(--brand-fg)] hover:bg-[var(--sa-videos)]/20 transition shadow-lg"
           >
-            <Grid3x3 className="h-4 w-4 text-[var(--brand-primary)]" />
+            <Grid3x3 className="h-4 w-4" style={{ color: 'var(--sa-videos)' }} />
             {viewMoreLabel}
           </button>
         </Reveal>
@@ -227,8 +249,8 @@ export function Videos({ eyebrow, title, description, viewMoreLabel, videos }: V
                           {v.platform}
                         </div>
                         <div className="absolute inset-0 flex items-center justify-center">
-                          <div className="h-10 w-10 rounded-full bg-[var(--brand-primary)]/90 flex items-center justify-center">
-                            <Play className="h-4 w-4 text-[var(--brand-primary-foreground,#0a0a0b)] ml-0.5" fill="currentColor" />
+                          <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[var(--sa-videos)] to-[var(--sb-videos)] flex items-center justify-center">
+                            <Play className="h-4 w-4 text-white ml-0.5" fill="currentColor" />
                           </div>
                         </div>
                         <div className="absolute bottom-0 inset-x-0 p-2.5">
@@ -311,7 +333,6 @@ function SocialEmbed({ video }: { video: Video }) {
       ? 'https://www.tiktok.com/embed.js'
       : 'https://www.instagram.com/embed.js'
 
-    // Inject the blockquote markup
     const container = containerRef.current
     if (!container) return
     container.innerHTML = ''
@@ -367,7 +388,6 @@ function SocialEmbed({ video }: { video: Video }) {
       s.onerror = () => { if (!cancelled) setFailed(true) }
       document.body.appendChild(s)
     }
-    // Fallback timeout — show fallback link if no iframe rendered
     const t = setTimeout(() => {
       if (cancelled) return
       if (!container.querySelector('iframe')) {
@@ -391,7 +411,7 @@ function SocialEmbed({ video }: { video: Video }) {
       />
       {!loaded && !failed && (
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="h-10 w-10 rounded-full border-2 border-white/30 border-t-[var(--brand-primary)] animate-spin" />
+          <div className="h-10 w-10 rounded-full border-2 border-white/30 border-t-[var(--sa-videos)] animate-spin" />
         </div>
       )}
       <div
@@ -405,7 +425,7 @@ function SocialEmbed({ video }: { video: Video }) {
             href={video.link}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-[var(--brand-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--brand-primary-foreground,#0a0a0b)]"
+            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[var(--sa-videos)] to-[var(--sb-videos)] px-5 py-2.5 text-sm font-semibold text-white"
           >
             <ExternalLink className="h-4 w-4" /> Watch on {video.platform}
           </a>

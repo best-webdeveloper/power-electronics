@@ -62,14 +62,16 @@ export function Products({
   if (!list.length) return null
 
   return (
-    <section id="products" className="relative py-24 sm:py-32 px-4 sm:px-6 overflow-hidden">
+    <section id="products" className="relative py-24 sm:py-32 px-4 sm:px-6 overflow-hidden sec-bg-products">
       <div className="absolute inset-0 -z-10">
-        <div className="absolute top-0 left-1/4 h-72 w-72 rounded-full bg-[var(--brand-primary)]/8 blur-3xl" />
+        <div className="absolute inset-0 tex-grid opacity-25" />
+        <div className="absolute top-0 left-1/4 h-72 w-72 rounded-full bg-[var(--sa-products)]/22 blur-3xl orb-a" />
+        <div className="absolute bottom-0 right-1/4 h-80 w-80 rounded-full bg-[var(--sb-products)]/22 blur-3xl orb-b" />
       </div>
 
       <div className="max-w-6xl mx-auto">
         <Reveal className="text-center mb-12">
-          <span className="inline-block text-xs font-semibold tracking-[0.3em] text-[var(--brand-primary)] uppercase">
+          <span className="inline-block text-xs font-semibold tracking-[0.3em] uppercase" style={{ color: 'var(--sa-products)' }}>
             {eyebrow}
           </span>
           <h2 className="mt-3 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--brand-fg)]">

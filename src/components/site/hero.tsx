@@ -60,21 +60,22 @@ export function Hero({
   return (
     <section
       id="home"
-      className="relative min-h-screen flex flex-col items-center justify-center overflow-visible pt-28 pb-10 px-4 sm:px-6"
+      className="relative min-h-screen flex flex-col items-center justify-center overflow-visible pt-28 pb-10 px-4 sm:px-6 sec-bg-hero"
     >
       {/* Background ambient */}
       <div className="absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute inset-0 bg-grid opacity-40" />
+        <div className="absolute inset-0 tex-dots opacity-30" />
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 h-[640px] w-[640px] rounded-full spotlight-ring blur-2xl" />
         <motion.div
           animate={{ y: [0, -20, 0] }}
           transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute top-24 left-[12%] h-40 w-40 rounded-full bg-[var(--brand-primary)]/10 blur-3xl"
+          className="absolute top-24 left-[12%] h-40 w-40 rounded-full bg-[var(--sa-hero)]/20 blur-3xl"
         />
         <motion.div
           animate={{ y: [0, 24, 0] }}
           transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute bottom-32 right-[10%] h-56 w-56 rounded-full bg-[var(--brand-accent)]/10 blur-3xl"
+          className="absolute bottom-32 right-[10%] h-56 w-56 rounded-full bg-[var(--sb-hero)]/20 blur-3xl"
         />
         {/* curved line */}
         <svg

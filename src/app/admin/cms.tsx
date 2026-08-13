@@ -32,6 +32,7 @@ import {
   ExternalLink,
   Menu,
   Download,
+  Tags,
 } from 'lucide-react'
 
 import { ProductsModule } from './modules/products'
@@ -56,6 +57,7 @@ import { FaqsModule } from './modules/faqs'
 import { DashboardModule } from './modules/dashboard'
 import { ReviewsModule } from './modules/reviews'
 import { HeroImageModule } from './modules/hero-image'
+import { CombosModule } from './modules/combos'
 
 type NavKey =
   | 'dashboard'
@@ -63,6 +65,7 @@ type NavKey =
   | 'categories'
   | 'videos'
   | 'gallery'
+  | 'combos'
   | 'orders'
   | 'contact'
   | 'media'
@@ -89,6 +92,7 @@ const generalNav: NavItem[] = [
   { key: 'categories', label: 'Categories', icon: FolderTree },
   { key: 'videos', label: 'Videos', icon: Video },
   { key: 'gallery', label: 'Gallery', icon: Images },
+  { key: 'combos', label: 'Combo Deals', icon: Tags },
   { key: 'orders', label: 'Orders & Arrangement', icon: ArrowUpDown },
   { key: 'contact', label: 'Contact Information', icon: Phone },
   { key: 'media', label: 'Media Library', icon: ImageIcon },
@@ -135,6 +139,7 @@ export function AdminCMS() {
       case 'categories': return <CategoriesModule />
       case 'videos': return <VideosModule />
       case 'gallery': return <GalleryModule />
+      case 'combos': return <CombosModule />
       case 'orders': return <OrdersModule />
       case 'contact': return <ContactInfoModule />
       case 'media': return <MediaModule />

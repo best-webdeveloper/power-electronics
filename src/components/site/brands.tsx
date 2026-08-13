@@ -14,11 +14,15 @@ export function Brands({ eyebrow, title, description, brands }: BrandsProps) {
   // Duplicate for seamless marquee
   const doubled = [...brands, ...brands]
   return (
-    <section className="relative py-16 sm:py-20 px-4 sm:px-6 overflow-hidden border-y border-white/5">
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-transparent via-[var(--brand-primary)]/[0.03] to-transparent" />
+    <section className="relative py-16 sm:py-20 px-4 sm:px-6 overflow-hidden border-y border-white/5 sec-bg-brands">
+      <div className="absolute inset-0 -z-10">
+        <div className="absolute inset-0 tex-diagonal opacity-40" />
+        <div className="absolute top-0 left-1/4 h-40 w-40 rounded-full bg-[var(--sa-brands)]/25 blur-3xl orb-a" />
+        <div className="absolute bottom-0 right-1/4 h-48 w-48 rounded-full bg-[var(--sb-brands)]/25 blur-3xl orb-b" />
+      </div>
       <div className="max-w-6xl mx-auto">
         <Reveal className="text-center mb-10">
-          <span className="inline-block text-xs font-semibold tracking-[0.3em] text-[var(--brand-primary)] uppercase">
+          <span className="inline-block text-xs font-semibold tracking-[0.3em] uppercase" style={{ color: 'var(--sa-brands)' }}>
             {eyebrow}
           </span>
           <h2 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-[var(--brand-fg)]">

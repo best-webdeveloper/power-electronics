@@ -33,14 +33,16 @@ export function Faq({ eyebrow, title, description, items, contactText, phone1 }:
   }))
 
   return (
-    <section id="faq" className="relative py-24 sm:py-32 px-4 sm:px-6 overflow-hidden">
+    <section id="faq" className="relative py-24 sm:py-32 px-4 sm:px-6 overflow-hidden sec-bg-faq">
       <div className="absolute inset-0 -z-10">
-        <div className="absolute top-1/3 left-1/4 h-72 w-72 rounded-full bg-[var(--brand-primary)]/6 blur-3xl" />
+        <div className="absolute inset-0 tex-cross opacity-30" />
+        <div className="absolute top-1/3 left-1/4 h-72 w-72 rounded-full bg-[var(--sa-faq)]/20 blur-3xl orb-a" />
+        <div className="absolute bottom-1/3 right-1/4 h-72 w-72 rounded-full bg-[var(--sb-faq)]/20 blur-3xl orb-b" />
       </div>
 
       <div className="max-w-4xl mx-auto">
         <Reveal className="text-center mb-14">
-          <span className="inline-block text-xs font-semibold tracking-[0.3em] text-[var(--brand-primary)] uppercase">
+          <span className="inline-block text-xs font-semibold tracking-[0.3em] uppercase" style={{ color: 'var(--sa-faq)' }}>
             {eyebrow}
           </span>
           <h2 className="mt-3 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--brand-fg)]">

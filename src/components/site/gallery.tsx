@@ -35,14 +35,17 @@ export function Gallery({ eyebrow, title, description, viewMoreLabel, items }: G
   const orbitItems = Array.from({ length: orbitCount }, (_, k) => (index + 1 + k) % list.length)
 
   return (
-    <section id="gallery" className="relative py-24 sm:py-32 px-4 sm:px-6 overflow-hidden">
+    <section id="gallery" className="relative py-24 sm:py-32 px-4 sm:px-6 overflow-hidden sec-bg-gallery">
       <div className="absolute inset-0 -z-10">
+        <div className="absolute inset-0 tex-grid opacity-25" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[600px] rounded-full spotlight-ring blur-3xl opacity-40" />
+        <div className="absolute top-16 left-16 h-52 w-52 rounded-full bg-[var(--sa-gallery)]/25 blur-3xl orb-a" />
+        <div className="absolute bottom-16 right-16 h-56 w-56 rounded-full bg-[var(--sb-gallery)]/25 blur-3xl orb-b" />
       </div>
 
       <div className="max-w-6xl mx-auto">
         <Reveal className="text-center mb-12">
-          <span className="inline-block text-xs font-semibold tracking-[0.3em] text-[var(--brand-primary)] uppercase">
+          <span className="inline-block text-xs font-semibold tracking-[0.3em] uppercase" style={{ color: 'var(--sa-gallery)' }}>
             {eyebrow}
           </span>
           <h2 className="mt-3 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--brand-fg)]">

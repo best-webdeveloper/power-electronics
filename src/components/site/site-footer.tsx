@@ -83,7 +83,13 @@ export function SiteFooter({
   }
 
   return (
-    <footer className="relative mt-auto px-4 sm:px-6 pb-6 pt-10">
+    <footer className="relative mt-auto px-4 sm:px-6 pb-6 pt-10 sec-bg-footer">
+      {/* Texture + animated orbs */}
+      <div className="absolute inset-0 -z-10 overflow-hidden">
+        <div className="absolute inset-0 tex-diagonal opacity-25" />
+        <div className="absolute top-0 left-1/4 h-48 w-48 rounded-full bg-[var(--sa-footer)]/20 blur-3xl orb-a" />
+        <div className="absolute bottom-0 right-1/4 h-56 w-56 rounded-full bg-[var(--sb-footer)]/20 blur-3xl orb-b" />
+      </div>
       {/* PWA raised platform */}
       <motion.div
         initial={{ opacity: 0, y: 30 }}

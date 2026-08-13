@@ -39,14 +39,17 @@ export function Testimonials({ eyebrow, title, description, items }: Testimonial
   const current = items[index]
 
   return (
-    <section id="testimonials" className="relative py-24 sm:py-32 px-4 sm:px-6 overflow-hidden">
+    <section id="testimonials" className="relative py-24 sm:py-32 px-4 sm:px-6 overflow-hidden sec-bg-testimonials">
       <div className="absolute inset-0 -z-10">
+        <div className="absolute inset-0 tex-dots opacity-25" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[500px] w-[500px] rounded-full spotlight-ring blur-3xl opacity-40" />
+        <div className="absolute top-16 left-10 h-52 w-52 rounded-full bg-[var(--sa-testimonials)]/25 blur-3xl orb-a" />
+        <div className="absolute bottom-16 right-10 h-56 w-56 rounded-full bg-[var(--sb-testimonials)]/25 blur-3xl orb-b" />
       </div>
 
       <div className="max-w-4xl mx-auto">
         <Reveal className="text-center mb-14">
-          <span className="inline-block text-xs font-semibold tracking-[0.3em] text-[var(--brand-primary)] uppercase">
+          <span className="inline-block text-xs font-semibold tracking-[0.3em] uppercase" style={{ color: 'var(--sa-testimonials)' }}>
             {eyebrow}
           </span>
           <h2 className="mt-3 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--brand-fg)]">
