@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
+import { Toaster as SonnerToaster } from "@/components/ui/sonner";
 import { getAllSettings, settingsToCssVars } from "@/lib/settings";
 import { ServiceWorkerRegister } from "@/components/site/sw-register";
 
@@ -83,6 +84,7 @@ export default async function RootLayout({
       >
         {children}
         <Toaster />
+        <SonnerToaster position="top-right" richColors closeButton />
         <ServiceWorkerRegister />
       </body>
     </html>

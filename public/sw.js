@@ -1,37 +1,53 @@
 // Power Electronics Service Worker
-// Caches app shell + static assets for offline use
+// Caches app shell + static assets for offline use and PWA installability.
 
-const CACHE_NAME = 'pe-v1'
+const CACHE_NAME = 'pe-v2'
 const APP_SHELL = [
   '/',
+  '/?source=pwa',
   '/offline',
   '/manifest.json',
+  '/icon-16.png',
+  '/icon-32.png',
   '/icon-192.png',
   '/icon-512.png',
-  '/favicon.png',
+  '/icon-maskable-512.png',
   '/apple-touch-icon.png',
+  '/favicon.png',
+  '/logo.svg',
 ]
 
-// Install — pre-cache app shell
+// Install — pre-cache app shell (fail-safe: don't fail the whole install
+// if a single asset is missing)
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(APP_SHELL).catch(() => {})
-    })
+    caches
+      .open(CACHE_NAME)
+      .then((cache) =>
+        Promise.all(
+          APP_SHELL.map((url) =>
+            cache
+              .add(new Request(url, { cache: 'reload' }))
+              .catch(() => {})
+          )
+        )
+      )
+      .then(() => self.skipWaiting())
   )
-  self.skipWaiting()
 })
 
-// Activate — clean old caches
+// Activate — clean old caches and take control
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+        )
       )
-    })
+      .then(() => self.clients.claim())
   )
-  self.clients.claim()
 })
 
 // Fetch — network-first for navigation, cache-first for static assets
@@ -55,7 +71,9 @@ self.addEventListener('fetch', (event) => {
           return response
         })
         .catch(() =>
-          caches.match(request).then((r) => r || caches.match('/offline'))
+          caches
+            .match(request)
+            .then((r) => r || caches.match('/offline') || caches.match('/'))
         )
     )
     return
@@ -77,7 +95,7 @@ self.addEventListener('fetch', (event) => {
   )
 })
 
-// Allow page to trigger skipWaiting
+// Allow page to trigger skipWaiting (for instant SW updates)
 self.addEventListener('message', (event) => {
   if (event.data === 'SKIP_WAITING') self.skipWaiting()
 })

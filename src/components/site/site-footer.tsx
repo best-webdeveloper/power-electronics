@@ -1,9 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Download, Phone, Send, MapPin, Facebook, Instagram, Music, Shield, Truck, Award, Headphones } from 'lucide-react'
-import { toast } from 'sonner'
+import { InstallAppButton } from './install-app-button'
 
 type FooterProps = {
   brandName: string
@@ -34,54 +33,6 @@ export function SiteFooter({
   social,
   links,
 }: FooterProps) {
-  const [deferredPrompt, setDeferredPrompt] = useState<any>(null)
-  const [installable, setInstallable] = useState(false)
-  const [installed, setInstalled] = useState(false)
-
-  useEffect(() => {
-    const handler = (e: Event) => {
-      e.preventDefault()
-      setDeferredPrompt(e)
-      setInstallable(true)
-    }
-    const installedHandler = () => {
-      setInstalled(true)
-      setInstallable(false)
-      setDeferredPrompt(null)
-    }
-    window.addEventListener('beforeinstallprompt', handler)
-    window.addEventListener('appinstalled', installedHandler)
-    return () => {
-      window.removeEventListener('beforeinstallprompt', handler)
-      window.removeEventListener('appinstalled', installedHandler)
-    }
-  }, [])
-
-  const handleInstall = async () => {
-    if (installed) {
-      toast.info('App is already installed on this device')
-      return
-    }
-    if (deferredPrompt) {
-      // Trigger the native PWA install prompt
-      deferredPrompt.prompt()
-      try {
-        const { outcome } = await deferredPrompt.userChoice
-        if (outcome === 'accepted') {
-          toast.success('Installing Power Electronics app…')
-        } else {
-          toast.message('Installation cancelled')
-        }
-      } catch {
-        // ignore
-      }
-      setDeferredPrompt(null)
-      setInstallable(false)
-    } else {
-      toast.info('To install as an app: open your browser menu and choose "Add to Home Screen" or "Install app".')
-    }
-  }
-
   return (
     <footer className="relative mt-auto px-4 sm:px-6 pb-6 pt-10 sec-bg-footer">
       {/* Texture + animated orbs */}
@@ -110,14 +61,11 @@ export function SiteFooter({
                 <div className="text-xs text-[var(--brand-fg)]/55 max-w-md">{installText}</div>
               </div>
             </div>
-            <button
-              onClick={handleInstall}
-              disabled={installed}
-              className="shrink-0 inline-flex items-center gap-2 rounded-full bg-[var(--brand-primary)] px-6 py-3 text-sm font-semibold text-[var(--brand-primary-foreground,#0a0a0b)] hover:brightness-110 transition shadow-lg shadow-[var(--brand-primary)]/25 disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              <Download className="h-4 w-4" />
-              {installed ? 'App Installed' : installable ? 'Install Now' : 'Install as App'}
-            </button>
+            <InstallAppButton
+              className="shrink-0 inline-flex items-center justify-center rounded-full bg-[var(--brand-primary)] px-6 py-3 text-sm font-semibold text-[var(--brand-primary-foreground,#0a0a0b)] hover:brightness-110 transition shadow-lg shadow-[var(--brand-primary)]/25 disabled:opacity-60 disabled:cursor-not-allowed"
+              label="Install as App"
+              installedLabel="App Installed"
+            />
           </div>
         </div>
       </motion.div>
